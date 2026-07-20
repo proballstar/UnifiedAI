@@ -1,0 +1,810 @@
+{
+  "_note": "Scores are normalized 0-100 per category and were compiled from public model docs, launch posts, benchmark coverage, and leaderboards on 2026-07-12. This file is intended as a router guide, not a raw leaderboard: benchmark_data records published numbers when found, while category sources marked estimated are normalized judgments for gaps where exact public results were unavailable for that model/category.",
+  "categories": {
+    "coding": {
+      "description": "Writing, debugging, refactoring, or explaining code; agentic software engineering",
+      "benchmarks": [
+        "SWE-bench Verified",
+        "Terminal-Bench",
+        "LiveCodeBench"
+      ]
+    },
+    "math": {
+      "description": "Math problems, proofs, symbolic manipulation, quantitative reasoning",
+      "benchmarks": [
+        "AIME",
+        "FrontierMath",
+        "MATH-500"
+      ]
+    },
+    "reasoning": {
+      "description": "Multi-step logical reasoning, science questions, hard analysis",
+      "benchmarks": [
+        "GPQA Diamond",
+        "ARC-AGI-2",
+        "Humanity's Last Exam"
+      ]
+    },
+    "creative_writing": {
+      "description": "Stories, poetry, marketing copy, tone-sensitive prose",
+      "benchmarks": [
+        "LMArena Creative Writing",
+        "EQ-Bench Creative"
+      ]
+    },
+    "summarization": {
+      "description": "Summarizing, extracting, or condensing provided text",
+      "benchmarks": [
+        "MMLU-Pro",
+        "HELM Summarization"
+      ]
+    },
+    "long_context": {
+      "description": "Very long documents, large codebases, needle-in-haystack retrieval",
+      "benchmarks": [
+        "MRCR",
+        "RULER",
+        "LongBench v2"
+      ]
+    },
+    "vision": {
+      "description": "Understanding images, screenshots, charts, or documents with figures",
+      "benchmarks": [
+        "MMMU",
+        "ChartQA",
+        "DocVQA"
+      ]
+    },
+    "simple_fast": {
+      "description": "Short factual questions, quick classification, casual chat \u2014 latency and cost matter more than depth",
+      "benchmarks": [
+        "MMLU (small-model tier)",
+        "latency/cost ratings"
+      ]
+    }
+  },
+  "models": [
+    {
+      "id": "claude-fable-5",
+      "name": "Claude Fable 5",
+      "provider": "anthropic",
+      "status": "current",
+      "family": "claude-5",
+      "scores": {
+        "coding": 100,
+        "math": 97,
+        "reasoning": 100,
+        "creative_writing": 98,
+        "summarization": 97,
+        "long_context": 100,
+        "vision": 97,
+        "simple_fast": 42
+      },
+      "benchmark_data": {
+        "model_id": "claude-fable-5",
+        "context_window": "1M tokens",
+        "max_output": "128K tokens",
+        "input_price_per_mtok": 10,
+        "output_price_per_mtok": 50,
+        "availability": "Generally available beginning 2026-06-09",
+        "published_results": [
+          "Anthropic docs: most capable widely released Claude model; same capabilities as Mythos 5; 1M context; $10/$50 per MTok (Jun 2026)",
+          "Artificial Analysis coverage via Barron's: Claude Fable 5 ranked #1 intelligence, ahead of GPT-5.6 Sol (Jul 2026)"
+        ]
+      },
+      "sources": {
+        "coding": "estimated from Fable 5 top frontier positioning and Artificial Analysis #1 intelligence",
+        "math": "estimated from Fable 5 frontier reasoning positioning",
+        "reasoning": "Artificial Analysis #1 intelligence (Barron's, Jul 2026)",
+        "creative_writing": "estimated from Claude family writing preference strength",
+        "summarization": "estimated from Claude long-document and enterprise positioning",
+        "long_context": "1M context window (Anthropic docs, Jun 2026)",
+        "vision": "vision supported on current Claude models (Anthropic docs, Jun 2026)",
+        "simple_fast": "estimated from high price and slower flagship latency"
+      },
+      "cost": {
+        "currency": "USD",
+        "unit": "per 1M tokens",
+        "input": 10,
+        "output": 50,
+        "source": "Anthropic pricing/docs, Jun 2026"
+      }
+    },
+    {
+      "id": "claude-mythos-5",
+      "name": "Claude Mythos 5",
+      "provider": "anthropic",
+      "status": "limited",
+      "family": "claude-5",
+      "scores": {
+        "coding": 100,
+        "math": 97,
+        "reasoning": 100,
+        "creative_writing": 98,
+        "summarization": 97,
+        "long_context": 100,
+        "vision": 97,
+        "simple_fast": 40
+      },
+      "benchmark_data": {
+        "model_id": "claude-mythos-5",
+        "context_window": "1M tokens",
+        "max_output": "128K tokens",
+        "input_price_per_mtok": 10,
+        "output_price_per_mtok": 50,
+        "availability": "Limited availability through Project Glasswing",
+        "published_results": [
+          "Anthropic docs: shares Claude Fable 5 capabilities and pricing; limited release; no separate public benchmark table found (Jun 2026)"
+        ]
+      },
+      "sources": {
+        "coding": "estimated; same capability class as Fable 5 per Anthropic docs",
+        "math": "estimated; same capability class as Fable 5 per Anthropic docs",
+        "reasoning": "estimated; same capability class as Fable 5 per Anthropic docs",
+        "creative_writing": "estimated; same capability class as Fable 5 per Anthropic docs",
+        "summarization": "estimated; same capability class as Fable 5 per Anthropic docs",
+        "long_context": "1M context window (Anthropic docs, Jun 2026)",
+        "vision": "vision supported (Anthropic docs, Jun 2026)",
+        "simple_fast": "estimated from high price and limited-availability positioning"
+      },
+      "cost": {
+        "currency": "USD",
+        "unit": "per 1M tokens",
+        "input": 10,
+        "output": 50,
+        "source": "Anthropic pricing/docs, Jun 2026"
+      }
+    },
+    {
+      "id": "claude-opus-4-8",
+      "name": "Claude Opus 4.8",
+      "provider": "anthropic",
+      "status": "current",
+      "family": "claude-4",
+      "scores": {
+        "coding": 98,
+        "math": 94,
+        "reasoning": 96,
+        "creative_writing": 96,
+        "summarization": 96,
+        "long_context": 99,
+        "vision": 95,
+        "simple_fast": 55
+      },
+      "benchmark_data": {
+        "model_id": "claude-opus-4-8",
+        "context_window": "1M tokens",
+        "max_output": "128K tokens",
+        "input_price_per_mtok": 5,
+        "output_price_per_mtok": 25,
+        "published_results": [
+          "Anthropic docs: complex agentic coding and enterprise work; builds on Opus 4.7; 1M context; default high effort (Jul 2026)",
+          "No exact public Opus 4.8 SWE/GPQA/MMMU table found; use Claude Opus 4 published benchmarks as lower-bound predecessor references"
+        ],
+        "predecessor_reference": {
+          "claude-opus-4": {
+            "SWE-bench Verified": "72.5%",
+            "Terminal-Bench": "43.2%",
+            "GPQA Diamond": "74.9% without extended thinking",
+            "MMMU": "73.7% without extended thinking",
+            "AIME": "33.9% without extended thinking"
+          }
+        }
+      },
+      "sources": {
+        "coding": "estimated from Opus 4.8 docs plus Opus 4 SWE-bench Verified 72.5% and Terminal-Bench 43.2% predecessor data",
+        "math": "estimated from Opus 4 AIME 33.9% predecessor data and Opus 4.8 positioning",
+        "reasoning": "estimated from Opus 4 GPQA Diamond 74.9% predecessor data and Opus 4.8 positioning",
+        "creative_writing": "estimated from Claude Opus writing strength",
+        "summarization": "estimated from enterprise/document positioning",
+        "long_context": "1M context window (Anthropic docs, Jul 2026)",
+        "vision": "vision supported on current Claude models (Anthropic docs, Jul 2026)",
+        "simple_fast": "estimated from flagship cost and moderate latency"
+      },
+      "cost": {
+        "currency": "USD",
+        "unit": "per 1M tokens",
+        "input": 5,
+        "output": 25,
+        "source": "Anthropic pricing/docs, Jul 2026"
+      }
+    },
+    {
+      "id": "claude-sonnet-5",
+      "name": "Claude Sonnet 5",
+      "provider": "anthropic",
+      "status": "current",
+      "family": "claude-5",
+      "scores": {
+        "coding": 95,
+        "math": 91,
+        "reasoning": 93,
+        "creative_writing": 93,
+        "summarization": 94,
+        "long_context": 98,
+        "vision": 93,
+        "simple_fast": 76
+      },
+      "benchmark_data": {
+        "model_id": "claude-sonnet-5",
+        "context_window": "1M tokens",
+        "max_output": "128K tokens",
+        "input_price_per_mtok": 3,
+        "output_price_per_mtok": 15,
+        "published_results": [
+          "Anthropic docs: best combination of speed and intelligence; 1M context; default high effort (Jul 2026)",
+          "No exact public Sonnet 5 benchmark table found; use Sonnet 4 and 4.5 published coding results as predecessor references"
+        ],
+        "predecessor_reference": {
+          "claude-sonnet-4": {
+            "SWE-bench Verified": "72.7%",
+            "GPQA Diamond": "70.0% without extended thinking",
+            "MMMU": "72.6% without extended thinking",
+            "AIME": "33.1% without extended thinking"
+          },
+          "claude-sonnet-4.5": {
+            "SWE-bench Verified": "77.2% reported in public release coverage",
+            "OSWorld": "61.4% reported in public release coverage"
+          }
+        }
+      },
+      "sources": {
+        "coding": "estimated from Sonnet 5 docs plus Sonnet 4 SWE-bench Verified 72.7% and Sonnet 4.5 reported 77.2% predecessor data",
+        "math": "estimated from Sonnet 4 AIME 33.1% predecessor data and Sonnet 5 positioning",
+        "reasoning": "estimated from Sonnet 4 GPQA Diamond 70.0% predecessor data and Sonnet 5 positioning",
+        "creative_writing": "estimated from Claude Sonnet writing preference history",
+        "summarization": "estimated from Claude document synthesis strength",
+        "long_context": "1M context window (Anthropic docs, Jul 2026)",
+        "vision": "vision supported on current Claude models (Anthropic docs, Jul 2026)",
+        "simple_fast": "estimated from lower cost than Opus/Fable with frontier capability"
+      },
+      "cost": {
+        "currency": "USD",
+        "unit": "per 1M tokens",
+        "input": 3,
+        "output": 15,
+        "source": "Anthropic pricing/docs, Jul 2026; intro pricing may apply through 2026-08-31"
+      }
+    },
+    {
+      "id": "claude-haiku-4-5",
+      "name": "Claude Haiku 4.5",
+      "provider": "anthropic",
+      "status": "current",
+      "family": "claude-4",
+      "scores": {
+        "coding": 88,
+        "math": 82,
+        "reasoning": 84,
+        "creative_writing": 84,
+        "summarization": 89,
+        "long_context": 82,
+        "vision": 84,
+        "simple_fast": 97
+      },
+      "benchmark_data": {
+        "model_id": "claude-haiku-4-5-20251001",
+        "alias": "claude-haiku-4-5",
+        "context_window": "200K tokens",
+        "max_output": "64K tokens",
+        "input_price_per_mtok": 1,
+        "output_price_per_mtok": 5,
+        "published_results": [
+          "SWE-bench Verified 73.3% reported in public release coverage (Oct 2025)",
+          "Anthropic docs: fastest model with near-frontier intelligence; vision supported (Jul 2026)"
+        ]
+      },
+      "sources": {
+        "coding": "SWE-bench Verified 73.3% (public release coverage, Oct 2025)",
+        "math": "estimated from lightweight near-frontier positioning",
+        "reasoning": "estimated from lightweight near-frontier positioning",
+        "creative_writing": "estimated from Claude family writing quality at smaller tier",
+        "summarization": "estimated from fast document/task processing positioning",
+        "long_context": "200K context window (Anthropic docs, Jul 2026)",
+        "vision": "vision supported on current Claude models (Anthropic docs, Jul 2026)",
+        "simple_fast": "fastest current Claude and $1/$5 per MTok (Anthropic docs, Jul 2026)"
+      },
+      "cost": {
+        "currency": "USD",
+        "unit": "per 1M tokens",
+        "input": 1,
+        "output": 5,
+        "source": "Anthropic pricing/docs, Jul 2026"
+      }
+    },
+    {
+      "id": "claude-opus-4",
+      "name": "Claude Opus 4",
+      "provider": "anthropic",
+      "status": "legacy",
+      "family": "claude-4",
+      "scores": {
+        "coding": 92,
+        "math": 85,
+        "reasoning": 90,
+        "creative_writing": 93,
+        "summarization": 91,
+        "long_context": 88,
+        "vision": 88,
+        "simple_fast": 45
+      },
+      "benchmark_data": {
+        "published_results": [
+          "SWE-bench Verified 72.5% (Anthropic, May 2025)",
+          "Terminal-Bench 43.2% (Anthropic, May 2025)",
+          "GPQA Diamond 74.9% without extended thinking (Anthropic appendix, May 2025)",
+          "MMMU 73.7% without extended thinking (Anthropic appendix, May 2025)",
+          "AIME 33.9% without extended thinking (Anthropic appendix, May 2025)",
+          "High-compute SWE-bench Verified 79.4% (Anthropic appendix, May 2025)"
+        ]
+      },
+      "sources": {
+        "coding": "SWE-bench Verified 72.5%; Terminal-Bench 43.2%; high-compute SWE 79.4% (Anthropic, May 2025)",
+        "math": "AIME 33.9% without extended thinking (Anthropic, May 2025)",
+        "reasoning": "GPQA Diamond 74.9% without extended thinking (Anthropic, May 2025)",
+        "creative_writing": "estimated from Claude Opus prose quality",
+        "summarization": "estimated from Claude 4 general capability",
+        "long_context": "estimated from Claude 4 long-running agent positioning",
+        "vision": "MMMU 73.7% without extended thinking (Anthropic, May 2025)",
+        "simple_fast": "estimated from legacy Opus cost/latency"
+      },
+      "cost": {
+        "currency": "USD",
+        "unit": "per 1M tokens",
+        "input": 15,
+        "output": 75,
+        "source": "Anthropic Claude 4 launch post, May 2025"
+      }
+    },
+    {
+      "id": "claude-sonnet-4",
+      "name": "Claude Sonnet 4",
+      "provider": "anthropic",
+      "status": "legacy",
+      "family": "claude-4",
+      "scores": {
+        "coding": 92,
+        "math": 84,
+        "reasoning": 87,
+        "creative_writing": 90,
+        "summarization": 90,
+        "long_context": 86,
+        "vision": 87,
+        "simple_fast": 72
+      },
+      "benchmark_data": {
+        "published_results": [
+          "SWE-bench Verified 72.7% (Anthropic, May 2025)",
+          "GPQA Diamond 70.0% without extended thinking (Anthropic appendix, May 2025)",
+          "MMMU 72.6% without extended thinking (Anthropic appendix, May 2025)",
+          "AIME 33.1% without extended thinking (Anthropic appendix, May 2025)",
+          "High-compute SWE-bench Verified 80.2% (Anthropic appendix, May 2025)"
+        ]
+      },
+      "sources": {
+        "coding": "SWE-bench Verified 72.7%; high-compute SWE 80.2% (Anthropic, May 2025)",
+        "math": "AIME 33.1% without extended thinking (Anthropic, May 2025)",
+        "reasoning": "GPQA Diamond 70.0% without extended thinking (Anthropic, May 2025)",
+        "creative_writing": "estimated from Sonnet 4 output quality",
+        "summarization": "estimated from Sonnet 4 general capability",
+        "long_context": "estimated from Claude 4 long-context support",
+        "vision": "MMMU 72.6% without extended thinking (Anthropic, May 2025)",
+        "simple_fast": "estimated from Sonnet pricing/latency"
+      },
+      "cost": {
+        "currency": "USD",
+        "unit": "per 1M tokens",
+        "input": 3,
+        "output": 15,
+        "source": "Anthropic Claude 4 launch post, May 2025"
+      }
+    },
+    {
+      "id": "gpt-5.6-sol",
+      "name": "GPT-5.6 Sol",
+      "provider": "openai",
+      "status": "current",
+      "family": "gpt-5.6",
+      "scores": {
+        "coding": 97,
+        "math": 96,
+        "reasoning": 98,
+        "creative_writing": 91,
+        "summarization": 94,
+        "long_context": 99,
+        "vision": 96,
+        "simple_fast": 52
+      },
+      "benchmark_data": {
+        "model_id": "gpt-5.6-sol",
+        "alias": "gpt-5.6",
+        "context_window": "1.05M tokens",
+        "max_output": "128K tokens",
+        "input_price_per_mtok": 5,
+        "output_price_per_mtok": 30,
+        "knowledge_cutoff": "2026-02-16",
+        "published_results": [
+          "OpenAI docs: flagship for complex reasoning and coding; all latest models support text/image input and vision (Jul 2026)",
+          "Artificial Analysis coverage via Barron's: GPT-5.6 Sol ranked #2 intelligence behind Claude Fable 5; one-third Fable cost per task; 54% more efficient on coding tasks claimed by Sam Altman (Jul 2026)"
+        ]
+      },
+      "sources": {
+        "coding": "Artificial Analysis/Barron's: Sol near top; 54% coding-efficiency claim (Jul 2026)",
+        "math": "estimated from GPT-5.6 frontier reasoning positioning",
+        "reasoning": "Artificial Analysis #2 intelligence (Barron's, Jul 2026)",
+        "creative_writing": "estimated; no exact public creative-writing benchmark found",
+        "summarization": "estimated from frontier general capability",
+        "long_context": "1.05M context window (OpenAI docs, Jul 2026)",
+        "vision": "text+image input and vision support (OpenAI docs, Jul 2026)",
+        "simple_fast": "estimated from flagship price and latency"
+      },
+      "cost": {
+        "currency": "USD",
+        "unit": "per 1M tokens",
+        "input": 5,
+        "output": 30,
+        "source": "OpenAI API pricing/docs, Jul 2026"
+      }
+    },
+    {
+      "id": "gpt-5.6-terra",
+      "name": "GPT-5.6 Terra",
+      "provider": "openai",
+      "status": "current",
+      "family": "gpt-5.6",
+      "scores": {
+        "coding": 93,
+        "math": 92,
+        "reasoning": 93,
+        "creative_writing": 89,
+        "summarization": 92,
+        "long_context": 98,
+        "vision": 94,
+        "simple_fast": 74
+      },
+      "benchmark_data": {
+        "model_id": "gpt-5.6-terra",
+        "context_window": "1.05M tokens",
+        "max_output": "128K tokens",
+        "input_price_per_mtok": 2.5,
+        "output_price_per_mtok": 15,
+        "knowledge_cutoff": "2026-02-16",
+        "published_results": [
+          "OpenAI docs: balances intelligence and cost; same 1.05M context and vision-capable latest-model family (Jul 2026)"
+        ]
+      },
+      "sources": {
+        "coding": "estimated from OpenAI Terra balance-of-intelligence-and-cost positioning",
+        "math": "estimated from GPT-5.6 family reasoning capability",
+        "reasoning": "estimated from GPT-5.6 family reasoning capability",
+        "creative_writing": "estimated; no exact public creative benchmark found",
+        "summarization": "estimated from frontier general capability",
+        "long_context": "1.05M context window (OpenAI docs, Jul 2026)",
+        "vision": "text+image input and vision support (OpenAI docs, Jul 2026)",
+        "simple_fast": "estimated from mid-tier GPT-5.6 price/latency"
+      },
+      "cost": {
+        "currency": "USD",
+        "unit": "per 1M tokens",
+        "input": 2.5,
+        "output": 15,
+        "source": "OpenAI API pricing/docs, Jul 2026"
+      }
+    },
+    {
+      "id": "gpt-5.6-luna",
+      "name": "GPT-5.6 Luna",
+      "provider": "openai",
+      "status": "current",
+      "family": "gpt-5.6",
+      "scores": {
+        "coding": 88,
+        "math": 87,
+        "reasoning": 88,
+        "creative_writing": 85,
+        "summarization": 89,
+        "long_context": 97,
+        "vision": 91,
+        "simple_fast": 93
+      },
+      "benchmark_data": {
+        "model_id": "gpt-5.6-luna",
+        "context_window": "1.05M tokens",
+        "max_output": "128K tokens",
+        "input_price_per_mtok": 1,
+        "output_price_per_mtok": 6,
+        "knowledge_cutoff": "2026-02-16",
+        "published_results": [
+          "OpenAI docs: optimized for cost-sensitive, high-volume workloads; same 1.05M context and vision-capable latest-model family (Jul 2026)"
+        ]
+      },
+      "sources": {
+        "coding": "estimated from GPT-5.6 efficient-tier positioning",
+        "math": "estimated from GPT-5.6 efficient-tier positioning",
+        "reasoning": "estimated from GPT-5.6 efficient-tier positioning",
+        "creative_writing": "estimated; no exact public creative benchmark found",
+        "summarization": "estimated from high-volume workload positioning",
+        "long_context": "1.05M context window (OpenAI docs, Jul 2026)",
+        "vision": "text+image input and vision support (OpenAI docs, Jul 2026)",
+        "simple_fast": "$1/$6 per MTok cost-sensitive high-volume model (OpenAI docs, Jul 2026)"
+      },
+      "cost": {
+        "currency": "USD",
+        "unit": "per 1M tokens",
+        "input": 1,
+        "output": 6,
+        "source": "OpenAI API pricing/docs, Jul 2026"
+      }
+    },
+    {
+      "id": "gemini-3.1-pro-preview",
+      "name": "Gemini 3.1 Pro Preview",
+      "provider": "google",
+      "status": "preview",
+      "family": "gemini-3",
+      "scores": {
+        "coding": 96,
+        "math": 94,
+        "reasoning": 96,
+        "creative_writing": 87,
+        "summarization": 92,
+        "long_context": 99,
+        "vision": 98,
+        "simple_fast": 62
+      },
+      "benchmark_data": {
+        "model_id": "gemini-3.1-pro-preview",
+        "versions": [
+          "gemini-3.1-pro-preview",
+          "gemini-3.1-pro-preview-customtools"
+        ],
+        "context_window": "1,048,576 input tokens",
+        "max_output": "65,536 tokens",
+        "published_results": [
+          "Google docs: advanced intelligence, complex problem-solving, agentic/vibe coding; optimized for software engineering and multi-step tool use (Jun 2026)",
+          "ARC-AGI-2 77.1% and SWE-bench Verified 80.6% reported in public launch coverage (Feb 2026)"
+        ]
+      },
+      "sources": {
+        "coding": "SWE-bench Verified 80.6% reported in public launch coverage (Feb 2026)",
+        "math": "estimated from Gemini 3.1 Pro reasoning/STEM positioning",
+        "reasoning": "ARC-AGI-2 77.1% reported in public launch coverage (Feb 2026)",
+        "creative_writing": "estimated; no exact public creative benchmark found",
+        "summarization": "estimated from grounded/factually consistent positioning",
+        "long_context": "1,048,576 input tokens (Google Gemini API docs, Jun 2026)",
+        "vision": "text, image, video, audio, and PDF inputs (Google Gemini API docs, Jun 2026)",
+        "simple_fast": "estimated from preview/pro latency and cost"
+      },
+      "cost": {
+        "currency": "USD",
+        "unit": "per 1M tokens, standard paid tier",
+        "input": 2,
+        "output": 12,
+        "input_over_200k": 4,
+        "output_over_200k": 18,
+        "source": "Google Gemini API pricing, Jul 2026"
+      }
+    },
+    {
+      "id": "gemini-3.1-pro-preview-customtools",
+      "name": "Gemini 3.1 Pro Preview Custom Tools",
+      "provider": "google",
+      "status": "preview",
+      "family": "gemini-3",
+      "scores": {
+        "coding": 97,
+        "math": 93,
+        "reasoning": 95,
+        "creative_writing": 85,
+        "summarization": 91,
+        "long_context": 99,
+        "vision": 98,
+        "simple_fast": 58
+      },
+      "benchmark_data": {
+        "model_id": "gemini-3.1-pro-preview-customtools",
+        "context_window": "1,048,576 input tokens",
+        "max_output": "65,536 tokens",
+        "published_results": [
+          "Google docs: separate endpoint for bash and custom tools; better at prioritizing custom tools such as view_file and search_code (Jun 2026)",
+          "Uses same Gemini 3.1 Pro Preview public benchmark references where applicable"
+        ]
+      },
+      "sources": {
+        "coding": "estimated above base Pro for tool-heavy coding from customtools endpoint docs",
+        "math": "estimated from Gemini 3.1 Pro Preview baseline",
+        "reasoning": "estimated from Gemini 3.1 Pro Preview baseline",
+        "creative_writing": "estimated; customtools endpoint is not writing-optimized",
+        "summarization": "estimated from Gemini 3.1 Pro Preview baseline",
+        "long_context": "1,048,576 input tokens (Google Gemini API docs, Jun 2026)",
+        "vision": "text, image, video, audio, and PDF inputs (Google Gemini API docs, Jun 2026)",
+        "simple_fast": "estimated lower than base Pro due to tool-heavy endpoint focus"
+      },
+      "cost": {
+        "currency": "USD",
+        "unit": "per 1M tokens, standard paid tier",
+        "input": 2,
+        "output": 12,
+        "input_over_200k": 4,
+        "output_over_200k": 18,
+        "source": "Google Gemini API pricing; custom tools endpoint same as Gemini 3.1 Pro Preview, Jul 2026"
+      }
+    },
+    {
+      "id": "gemini-3.5-flash",
+      "name": "Gemini 3.5 Flash",
+      "provider": "google",
+      "status": "current",
+      "family": "gemini-3",
+      "scores": {
+        "coding": 92,
+        "math": 89,
+        "reasoning": 90,
+        "creative_writing": 84,
+        "summarization": 91,
+        "long_context": 99,
+        "vision": 96,
+        "simple_fast": 96
+      },
+      "benchmark_data": {
+        "model_id": "gemini-3.5-flash",
+        "versions": [
+          "gemini-3.5-flash",
+          "gemini-3-flash-preview"
+        ],
+        "context_window": "1,048,576 input tokens",
+        "max_output": "65,536 tokens",
+        "published_results": [
+          "Google docs: sustained frontier-level intelligence optimized for real-world tasks at higher speed and lower cost; effective for rapid agentic coding loops (Jun 2026)"
+        ]
+      },
+      "sources": {
+        "coding": "estimated from rapid agentic coding loop positioning (Google Gemini API docs, Jun 2026)",
+        "math": "estimated from frontier-level Flash positioning",
+        "reasoning": "estimated from sustained frontier-level intelligence positioning",
+        "creative_writing": "estimated; no exact public creative benchmark found",
+        "summarization": "estimated from high-volume multimodal task positioning",
+        "long_context": "1,048,576 input tokens (Google Gemini API docs, Jun 2026)",
+        "vision": "text, image, video, audio, and PDF inputs (Google Gemini API docs, Jun 2026)",
+        "simple_fast": "stable Flash speed/cost model (Google Gemini API docs, Jun 2026)"
+      },
+      "cost": {
+        "currency": "USD",
+        "unit": "per 1M tokens, standard paid tier",
+        "input": 1.5,
+        "output": 9,
+        "source": "Google Gemini API pricing, Jul 2026"
+      }
+    },
+    {
+      "id": "gemini-3.1-flash-lite",
+      "name": "Gemini 3.1 Flash-Lite",
+      "provider": "google",
+      "status": "current",
+      "family": "gemini-3",
+      "scores": {
+        "coding": 82,
+        "math": 78,
+        "reasoning": 80,
+        "creative_writing": 78,
+        "summarization": 88,
+        "long_context": 96,
+        "vision": 91,
+        "simple_fast": 100
+      },
+      "benchmark_data": {
+        "model_id": "gemini-3.1-flash-lite",
+        "context_window": "1,048,576 input tokens",
+        "max_output": "65,536 tokens",
+        "published_results": [
+          "Google docs: low-latency, cost-effective multimodal model for high-frequency lightweight tasks, extraction, routing, translation, transcription, and document processing (Jun 2026)"
+        ]
+      },
+      "sources": {
+        "coding": "estimated for lightweight tasks; code execution supported but computer use not supported",
+        "math": "estimated for lightweight tier",
+        "reasoning": "estimated for lightweight tier with thinking support",
+        "creative_writing": "estimated for lightweight tier",
+        "summarization": "document processing and summarization use case (Google Gemini API docs, Jun 2026)",
+        "long_context": "1,048,576 input tokens (Google Gemini API docs, Jun 2026)",
+        "vision": "text, image, video, audio, and PDF inputs (Google Gemini API docs, Jun 2026)",
+        "simple_fast": "low-latency/cost routing model (Google Gemini API docs, Jun 2026)"
+      },
+      "cost": {
+        "currency": "USD",
+        "unit": "per 1M tokens, standard paid tier",
+        "input": 0.25,
+        "output": 1.5,
+        "audio_input": 0.5,
+        "source": "Google Gemini API pricing, Jul 2026"
+      }
+    },
+    {
+      "id": "gemini-2.5-pro",
+      "name": "Gemini 2.5 Pro",
+      "provider": "google",
+      "status": "previous",
+      "family": "gemini-2.5",
+      "scores": {
+        "coding": 88,
+        "math": 91,
+        "reasoning": 90,
+        "creative_writing": 84,
+        "summarization": 89,
+        "long_context": 97,
+        "vision": 94,
+        "simple_fast": 58
+      },
+      "benchmark_data": {
+        "model_id": "gemini-2.5-pro",
+        "context_window": "1,048,576 input tokens",
+        "max_output": "65,536 tokens",
+        "published_results": [
+          "Google docs: state-of-the-art thinking model for code, math, STEM, large datasets, codebases, and documents using long context (Jun 2026)"
+        ]
+      },
+      "sources": {
+        "coding": "estimated from Google 2.5 Pro code/STEM positioning",
+        "math": "complex math/STEM positioning (Google Gemini API docs, Jun 2026)",
+        "reasoning": "state-of-the-art thinking model positioning (Google Gemini API docs, Jun 2026)",
+        "creative_writing": "estimated; no exact creative benchmark found",
+        "summarization": "large documents/datasets positioning (Google Gemini API docs, Jun 2026)",
+        "long_context": "1,048,576 input tokens (Google Gemini API docs, Jun 2026)",
+        "vision": "audio, images, video, text, and PDF inputs (Google Gemini API docs, Jun 2026)",
+        "simple_fast": "estimated from Pro latency/cost"
+      },
+      "cost": {
+        "currency": "USD",
+        "unit": "per 1M tokens, standard paid tier",
+        "input": 1.25,
+        "output": 10,
+        "input_over_200k": 2.5,
+        "output_over_200k": 15,
+        "source": "Google Gemini API pricing, Jul 2026"
+      }
+    },
+    {
+      "id": "gemini-2.5-flash",
+      "name": "Gemini 2.5 Flash",
+      "provider": "google",
+      "status": "previous",
+      "family": "gemini-2.5",
+      "scores": {
+        "coding": 82,
+        "math": 80,
+        "reasoning": 81,
+        "creative_writing": 78,
+        "summarization": 86,
+        "long_context": 96,
+        "vision": 90,
+        "simple_fast": 94
+      },
+      "benchmark_data": {
+        "model_id": "gemini-2.5-flash",
+        "context_window": "1,048,576 input tokens",
+        "max_output": "65,536 tokens",
+        "published_results": [
+          "Google docs: best price-performance model for low-latency, high-volume tasks that require thinking and agentic use cases (Jun 2026)"
+        ]
+      },
+      "sources": {
+        "coding": "estimated from 2.5 Flash agentic/use-case positioning",
+        "math": "estimated from low-latency thinking support",
+        "reasoning": "thinking supported; best price-performance positioning (Google Gemini API docs, Jun 2026)",
+        "creative_writing": "estimated for Flash tier",
+        "summarization": "estimated from high-volume processing positioning",
+        "long_context": "1,048,576 input tokens (Google Gemini API docs, Jun 2026)",
+        "vision": "text, images, video, and audio inputs (Google Gemini API docs, Jun 2026)",
+        "simple_fast": "low-latency high-volume Flash model (Google Gemini API docs, Jun 2026)"
+      },
+      "cost": {
+        "currency": "USD",
+        "unit": "per 1M tokens, standard paid tier",
+        "input": 0.3,
+        "output": 2.5,
+        "audio_input": 1,
+        "source": "Google Gemini API pricing, Jul 2026"
+      }
+    }
+  ]
+}

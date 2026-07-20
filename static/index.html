@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model Router</title>
+<style>
+  :root {
+    --bg: #0f1117; --panel: #181b24; --border: #2a2f3d;
+    --text: #e8eaf0; --muted: #9aa1b5; --accent: #6ea8fe; --win: #3ddc84;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 28px; font-size: .95rem; }
+  textarea {
+    width: 100%; min-height: 130px; padding: 14px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--panel); color: var(--text);
+    font-size: 1rem; resize: vertical; font-family: inherit;
+  }
+  textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  .controls { display: flex; gap: 18px; align-items: center; margin: 14px 0 26px; flex-wrap: wrap; }
+  label { color: var(--muted); font-size: .9rem; display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  button {
+    background: var(--accent); color: #0b1020; font-weight: 600; border: none;
+    padding: 10px 26px; border-radius: 8px; font-size: 1rem; cursor: pointer;
+  }
+  button:disabled { opacity: .5; cursor: wait; }
+  select {
+    background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 8px; font-size: .9rem;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px; margin-bottom: 18px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+  .badge {
+    display: inline-block; background: #263042; color: var(--accent);
+    border-radius: 999px; padding: 3px 12px; font-size: .82rem; margin-right: 6px;
+  }
+  .winner { font-size: 1.25rem; font-weight: 700; color: var(--win); }
+  .muted { color: var(--muted); font-size: .88rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .92rem; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 500; font-size: .82rem; }
+  tr.top td { color: var(--win); font-weight: 600; }
+  .bar { height: 6px; background: #2a3245; border-radius: 3px; overflow: hidden; min-width: 120px; }
+  .bar > div { height: 100%; background: var(--accent); }
+  tr.top .bar > div { background: var(--win); }
+  pre.response {
+    white-space: pre-wrap; word-wrap: break-word; background: #10131b;
+    border: 1px solid var(--border); border-radius: 8px; padding: 14px;
+    font-family: inherit; font-size: .95rem; margin: 0;
+  }
+  .error { color: #ff7b72; }
+  .hidden { display: none; }
+  .fallback {
+    margin-top: 12px; padding: 10px 14px; border-radius: 8px;
+    background: #3a2d12; border: 1px solid #6b5518; color: #ffd479; font-size: .9rem;
+  }
+  tr.unavail td { color: #5c6478; }
+  tr.unavail .bar > div { background: #3a4155; }
+  .nokey {
+    background: #2a2f3d; color: #8a92a8; border-radius: 999px;
+    padding: 1px 8px; font-size: .72rem; margin-left: 8px;
+  }
+  details.card summary { cursor: pointer; font-weight: 600; font-size: 1.05rem; }
+  .keyrow { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .keyrow label { width: 130px; color: var(--muted); font-size: .9rem; }
+  .keyrow input {
+    flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border);
+    background: #10131b; color: var(--text); font-size: .9rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧭 Model Router</h1>
+  <p class="sub">Type a prompt — it gets classified by task, then routed to the model that benchmarks best for that task.</p>
+
+  <textarea id="prompt" placeholder="e.g. Write a Python function that merges two sorted lists…"></textarea>
+  <div class="controls">
+    <button id="go">Route it</button>
+    <label>Budget:
+      <select id="budget">
+        <option value="best">Best quality (ignore cost)</option>
+        <option value="premium">Premium (cost as tie-breaker)</option>
+        <option value="balanced" selected>Balanced</option>
+        <option value="economy">Economy (prefer cheap)</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="execute"> Also run the prompt on the chosen model</label>
+    <label><input type="checkbox" id="search"> 🌐 Web search (Tavily → Brave → DuckDuckGo; routed model reasons over results)</label>
+    <label><input type="checkbox" id="onlyAvail"> Only models I have API keys for</label>
+  </div>
+
+  <details class="card" id="keysCard">
+    <summary>🔑 Your API keys <span class="muted" id="keysStatus"></span></summary>
+    <p class="muted" style="margin:12px 0 14px">
+      Bring your own keys. They are saved in <b>your browser only</b>
+      (localStorage), sent with each request over HTTPS, and used server-side
+      for that request only — never stored or logged. Clear a field and save
+      to remove a key.
+    </p>
+    <div class="keyrow"><label for="key-anthropic">Anthropic</label><input type="password" id="key-anthropic" placeholder="sk-ant-…" autocomplete="off"></div>
+    <div class="keyrow"><label for="key-openai">OpenAI</label><input type="password" id="key-openai" placeholder="sk-…" autocomplete="off"></div>
+    <div class="keyrow"><label for="key-google">Google (Gemini)</label><input type="password" id="key-google" placeholder="AIza…" autocomplete="off"></div>
+    <div class="keyrow"><label for="key-tavily">Tavily Search</label><input type="password" id="key-tavily" placeholder="tvly-…" autocomplete="off"></div>
+    <div class="keyrow"><label for="key-brave">Brave Search</label><input type="password" id="key-brave" placeholder="BSA…" autocomplete="off"></div>
+    <button id="saveKeys" style="margin-top:10px">Save to this browser</button>
+  </details>
+
+  <div id="result" class="hidden">
+    <div class="card">
+      <h2>Routing decision</h2>
+      <div style="margin-bottom:10px">
+        <span class="badge" id="category"></span>
+        <span class="badge" id="classifier"></span>
+      </div>
+      <div class="winner" id="winner"></div>
+      <div class="muted" id="why"></div>
+      <div class="fallback hidden" id="fallback"></div>
+    </div>
+
+    <div class="card">
+      <h2>Ranking for this task</h2>
+      <table>
+        <thead><tr><th>Model</th><th>Provider</th><th>Capability</th><th>Cost ($/MTok in→out)</th><th>Effective</th><th></th></tr></thead>
+        <tbody id="ranking"></tbody>
+      </table>
+    </div>
+
+    <div class="card hidden" id="responseCard">
+      <h2>Model response</h2>
+      <div class="muted hidden" id="pipeline" style="margin-bottom:10px"></div>
+      <pre class="response" id="response"></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const KEY_IDS = ["anthropic", "openai", "google", "tavily", "brave"];
+const STORAGE_KEY = "model_router_byok";
+
+function loadKeys() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+  catch { return {}; }
+}
+
+function keyStatus() {
+  const keys = loadKeys();
+  const models = ["anthropic", "openai", "google"].filter(k => keys[k]);
+  const search = ["tavily", "brave"].filter(k => keys[k]);
+  search.push("duckduckgo");
+  $("keysStatus").textContent =
+    `— models: ${models.join(", ") || "none"} · search: ${search.join(", ")}`;
+}
+
+function initKeysPanel() {
+  const keys = loadKeys();
+  for (const k of KEY_IDS) $("key-" + k).value = keys[k] || "";
+  keyStatus();
+}
+
+$("saveKeys").addEventListener("click", () => {
+  const keys = {};
+  for (const k of KEY_IDS) {
+    const v = $("key-" + k).value.trim();
+    if (v) keys[k] = v;
+  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(keys));
+  keyStatus();
+});
+
+initKeysPanel();
+
+$("go").addEventListener("click", routeIt);
+$("prompt").addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") routeIt();
+});
+
+function requestBody() {
+  return {
+    prompt: $("prompt").value.trim(),
+    budget: $("budget").value,
+    search: $("search").checked,
+    only_available: $("onlyAvail").checked,
+    keys: loadKeys(),
+  };
+}
+
+async function routeIt() {
+  const body = requestBody();
+  if (!body.prompt) return;
+  const btn = $("go");
+  btn.disabled = true;
+  btn.textContent = "Routing…";
+  try {
+    if ($("execute").checked) {
+      await executeStream(body);
+    } else {
+      const res = await fetch("/api/route", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      renderMeta(await res.json());
+      $("responseCard").classList.add("hidden");
+    }
+  } catch (err) {
+    alert("Request failed: " + err);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Route it";
+  }
+}
+
+async function executeStream(body) {
+  const res = await fetch("/api/execute", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok || !res.body) throw new Error("HTTP " + res.status);
+
+  $("responseCard").classList.remove("hidden");
+  const pre = $("response");
+  pre.textContent = "";
+  pre.classList.remove("error");
+  $("pipeline").classList.add("hidden");
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const events = buffer.split("\n\n");
+    buffer = events.pop();
+    for (const raw of events) {
+      const line = raw.trim();
+      if (!line.startsWith("data: ")) continue;
+      const ev = JSON.parse(line.slice(6));
+      if (ev.type === "meta") {
+        renderMeta(ev);
+        if (ev.pipeline) {
+          $("pipeline").classList.remove("hidden");
+          $("pipeline").textContent = "⚙ Pipeline: " + ev.pipeline;
+        }
+      } else if (ev.type === "delta") {
+        pre.textContent += ev.text;
+      } else if (ev.type === "error") {
+        pre.textContent = ev.message;
+        pre.classList.add("error");
+      }
+    }
+  }
+}
+
+function renderMeta(data) {
+  const d = data.decision;
+  const keys = loadKeys();
+  $("result").classList.remove("hidden");
+  $("category").textContent = "task: " + d.category.replace("_", " ");
+  $("classifier").textContent = "classifier: " + d.classifier;
+  $("winner").textContent = `→ ${d.model_name} (${d.provider})`;
+  const budgetNote = d.budget && d.budget !== "best"
+    ? ` At the "${d.budget}" budget level its cost-adjusted score is ${d.effective_score} (capability ${d.score}).`
+    : ` Chosen for the top score (${d.score}).`;
+  $("why").textContent =
+    `${d.category_description}. Benchmarks: ` +
+    d.category_benchmarks.join(", ") + "." + budgetNote;
+
+  const fb = $("fallback");
+  if (data.fallback_from) {
+    fb.classList.remove("hidden");
+    fb.textContent =
+      `⚠ ${data.fallback_from.model_name} is the benchmark winner for this task, ` +
+      `but you have no ${data.fallback_from.provider} API key — ` +
+      `using ${d.model_name} instead (best among your providers).`;
+  } else {
+    fb.classList.add("hidden");
+  }
+
+  const tbody = $("ranking");
+  tbody.innerHTML = "";
+  for (const r of d.ranking) {
+    const isChosen = r.model_id === d.model_id;
+    const hasKey = !!keys[r.provider];
+    const cost = r.cost_input != null
+      ? `$${r.cost_input} → $${r.cost_output}` : "—";
+    const tr = document.createElement("tr");
+    tr.className = isChosen ? "top" : hasKey ? "" : "unavail";
+    tr.innerHTML = `
+      <td>${r.model_name}${hasKey ? "" : '<span class="nokey">no key</span>'}</td>
+      <td>${r.provider}</td>
+      <td>${r.score}</td>
+      <td>${cost}</td>
+      <td>${r.effective_score}</td>
+      <td><div class="bar"><div style="width:${Math.max(r.effective_score, 0)}%"></div></div></td>`;
+    tbody.appendChild(tr);
+  }
+}
+</script>
+</body>
+</html>
