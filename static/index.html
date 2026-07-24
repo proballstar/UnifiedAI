@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Model Router</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github-dark.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <style>
   :root {
     --bg: #0f1117; --panel: #181b24; --border: #2a2f3d;
@@ -52,11 +54,43 @@
   .bar { height: 6px; background: #2a3245; border-radius: 3px; overflow: hidden; min-width: 120px; }
   .bar > div { height: 100%; background: var(--accent); }
   tr.top .bar > div { background: var(--win); }
-  pre.response {
-    white-space: pre-wrap; word-wrap: break-word; background: #10131b;
-    border: 1px solid var(--border); border-radius: 8px; padding: 14px;
-    font-family: inherit; font-size: .95rem; margin: 0;
+  .response {
+    background: #10131b; border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px 18px; font-size: .95rem; line-height: 1.55; overflow-wrap: break-word;
   }
+  .response.error { color: #ff7b72; white-space: pre-wrap; }
+  .response p { margin: .6em 0; }
+  .response > *:first-child { margin-top: 0; }
+  .response > *:last-child { margin-bottom: 0; }
+  .response ul, .response ol { padding-left: 1.4em; }
+  .response a { color: var(--accent); }
+  .response blockquote {
+    margin: .6em 0; padding: 2px 14px; border-left: 3px solid var(--border);
+    color: var(--muted);
+  }
+  .response table { width: 100%; border-collapse: collapse; margin: .8em 0; font-size: .9rem; }
+  .response th, .response td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+  .response th { background: #1c2030; }
+  .response code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .response :not(pre) > code {
+    background: #1c2030; padding: 1px 5px; border-radius: 4px; font-size: .88em;
+  }
+  .response pre {
+    position: relative; background: #0b0d13 !important; border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px; overflow-x: auto; margin: .8em 0;
+  }
+  .response pre code.hljs { background: transparent !important; padding: 0; }
+  .copy-btn {
+    position: absolute; top: 8px; right: 8px; background: #263042; color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px; padding: 3px 9px;
+    font-size: .75rem; cursor: pointer; opacity: .85;
+  }
+  .copy-btn:hover { opacity: 1; }
+  .mermaid-diagram { background: #fff; border-radius: 8px; padding: 12px; margin: .8em 0; overflow-x: auto; }
+  .mermaid-note {
+    color: #ffd479; font-size: .82rem; margin: .8em 0 4px; display: flex; align-items: center; gap: 6px;
+  }
+  .response .katex-display { overflow-x: auto; overflow-y: hidden; }
   .error { color: #ff7b72; }
   .hidden { display: none; }
   .fallback {
@@ -138,13 +172,102 @@
     <div class="card hidden" id="responseCard">
       <h2>Model response</h2>
       <div class="muted hidden" id="pipeline" style="margin-bottom:10px"></div>
-      <pre class="response" id="response"></pre>
+      <div class="response" id="response"></div>
     </div>
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.5/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/common.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
+
+if (window.mermaid) mermaid.initialize({ startOnLoad: false, theme: "default", securityLevel: "strict" });
+if (window.marked) marked.setOptions({ gfm: true, breaks: false });
+
+// Pretty-print fenced ```json blocks that parse as valid JSON.
+function prettyPrintJsonBlocks(md) {
+  return md.replace(/```json\n([\s\S]*?)```/g, (match, code) => {
+    try {
+      return "```json\n" + JSON.stringify(JSON.parse(code), null, 2) + "\n```";
+    } catch {
+      return match;
+    }
+  });
+}
+
+let mermaidSeq = 0;
+
+async function renderMermaidBlock(pre, code) {
+  const src = code.textContent;
+  try {
+    const ok = await mermaid.parse(src, { suppressErrors: true });
+    if (!ok) throw new Error("invalid mermaid syntax");
+    const id = "mermaid-" + (mermaidSeq++);
+    const { svg } = await mermaid.render(id, src);
+    const safeSvg = DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true, svgFilters: true } });
+    const wrap = document.createElement("div");
+    wrap.className = "mermaid-diagram";
+    wrap.innerHTML = safeSvg;
+    pre.replaceWith(wrap);
+  } catch (err) {
+    const note = document.createElement("div");
+    note.className = "mermaid-note";
+    note.textContent = "⚠ Couldn't render this Mermaid diagram — showing raw source.";
+    pre.before(note);
+    addCopyButton(pre, code);
+  }
+}
+
+function addCopyButton(pre, code) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "copy-btn";
+  btn.textContent = "Copy";
+  btn.addEventListener("click", () => {
+    navigator.clipboard.writeText(code.textContent).then(() => {
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = "Copy"), 1200);
+    });
+  });
+  pre.appendChild(btn);
+}
+
+async function renderResponseMarkdown(rawText, container) {
+  const html = marked.parse(prettyPrintJsonBlocks(rawText));
+  const clean = DOMPurify.sanitize(html, { ADD_ATTR: ["target", "rel"] });
+  container.innerHTML = clean;
+
+  const jobs = [];
+  container.querySelectorAll("pre > code").forEach((code) => {
+    const pre = code.parentElement;
+    const langClass = [...code.classList].find((c) => c.startsWith("language-"));
+    const lang = langClass ? langClass.replace("language-", "") : "";
+    if (lang === "mermaid" && window.mermaid) {
+      jobs.push(renderMermaidBlock(pre, code));
+      return;
+    }
+    if (window.hljs) hljs.highlightElement(code);
+    addCopyButton(pre, code);
+  });
+  await Promise.all(jobs);
+
+  if (window.renderMathInElement) {
+    renderMathInElement(container, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "\\[", right: "\\]", display: true },
+        { left: "$", right: "$", display: false },
+        { left: "\\(", right: "\\)", display: false },
+      ],
+      throwOnError: false,
+    });
+  }
+}
 const KEY_IDS = ["anthropic", "openai", "google", "tavily", "brave"];
 const STORAGE_KEY = "model_router_byok";
 
@@ -230,10 +353,20 @@ async function executeStream(body) {
   if (!res.ok || !res.body) throw new Error("HTTP " + res.status);
 
   $("responseCard").classList.remove("hidden");
-  const pre = $("response");
-  pre.textContent = "";
-  pre.classList.remove("error");
+  const container = $("response");
+  container.textContent = "";
+  container.classList.remove("error");
   $("pipeline").classList.add("hidden");
+
+  let text = "";
+  let renderTimer = null;
+  const scheduleRender = () => {
+    if (renderTimer) return;
+    renderTimer = setTimeout(() => {
+      renderTimer = null;
+      renderResponseMarkdown(text, container);
+    }, 120);
+  };
 
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
@@ -255,12 +388,19 @@ async function executeStream(body) {
           $("pipeline").textContent = "⚙ Pipeline: " + ev.pipeline;
         }
       } else if (ev.type === "delta") {
-        pre.textContent += ev.text;
+        text += ev.text;
+        scheduleRender();
       } else if (ev.type === "error") {
-        pre.textContent = ev.message;
-        pre.classList.add("error");
+        clearTimeout(renderTimer);
+        renderTimer = null;
+        container.textContent = ev.message;
+        container.classList.add("error");
       }
     }
+  }
+  clearTimeout(renderTimer);
+  if (!container.classList.contains("error")) {
+    await renderResponseMarkdown(text, container);
   }
 }
 
